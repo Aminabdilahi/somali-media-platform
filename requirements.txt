@@ -1,0 +1,2 @@
+# Runtime dependency (the only third-party package SnapCast needs).
+PySide6-Essentials>=6.5,<7
