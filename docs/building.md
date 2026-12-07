@@ -10,6 +10,7 @@ into one portable USB distribution.
 | `dist/SnapCast/` (Windows) | `packaging\build_windows.ps1` | `SnapCast.exe` (GUI), `snapcast-cli.exe` (console), `_internal\` runtime |
 | `dist/SnapCast/` (Linux) | `packaging/build_linux.sh` | `SnapCast` (GUI), `snapcast-cli`, `_internal/` runtime |
 | `dist/SnapCast-USB/` + `.zip` | `packaging/make_portable.py` | The drive layout described in [installation.md](installation.md) |
+| All of the above | GitHub Actions (`.github/workflows/build.yml`) | Runs on every push: Windows and Linux bundles plus the combined portable distribution, as downloadable artifacts |
 
 One-folder is deliberate. One-file executables unpack themselves into a
 temporary folder on every start, which is slow from USB and often flagged by
