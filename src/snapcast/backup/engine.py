@@ -167,7 +167,7 @@ class BackupEngine:
             raise SnapCastError("Backup destination already exists; refusing to overwrite.")
 
         # Space estimate for the parts whose size is known in advance.
-        estimate = 0
+        estimate = 1024 * 1024       # manifest and metadata, even when nothing else is copied
         lib_item = self.ctx.db.library_item(req.library_item_id) if req.library_item_id else None
         if lib_item:
             estimate += lib_item["size"]

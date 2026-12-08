@@ -38,12 +38,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python -m pip install -r requirements-dev.txt
-      - name: Tests (Windows-independent parsers)
-        run: python -m pytest -q tests/test_parsers.py
-      - name: Full test suite on Windows (informational)
-        continue-on-error: true
+      - name: Tests
         env: { QT_QPA_PLATFORM: offscreen }
-        run: python -m pytest -q
+        run: python -m pytest -q -rs
       - name: Build executable
         run: pyinstaller --noconfirm --clean --distpath dist --workpath build/pyinstaller packaging/snapcast.spec
       - name: Smoke test the executable

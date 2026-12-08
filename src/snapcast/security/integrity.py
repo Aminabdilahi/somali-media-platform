@@ -89,8 +89,23 @@ def _authenticode(path: Path) -> SignatureInfo:
     except (ValueError, IndexError):
         return SignatureInfo("unavailable", detail=res.output[-500:])
     status = str(data.get("Status", ""))
-    mapping = {"Valid": "valid", "NotSigned": "unsigned"}
-    return SignatureInfo(mapping.get(status, "invalid"), data.get("Signer") or "", data.get("Message") or "")
+    message = data.get("Message") or ""
+    if status == "Valid":
+        return SignatureInfo("valid", data.get("Signer") or "", message)
+    if status == "NotSigned":
+        return SignatureInfo("unsigned", detail=message)
+    # HashMismatch: modified after signing. NotTrusted: certificate not trusted.
+    # NotSupportedFileFormat / UnknownError / Incompatible: not a valid signed
+    # program file. All of these refuse to run, with Windows' own explanation.
+    reasons = {
+        "HashMismatch": "the file was changed after it was signed",
+        "NotTrusted": "it is signed with a certificate this computer does not trust",
+        "NotSupportedFileFormat": "the file is not a valid Windows program or installer",
+        "UnknownError": "Windows could not verify the signature",
+        "Incompatible": "the signature uses an unsupported format",
+    }
+    reason = reasons.get(status, f"Windows reported '{status or 'no result'}'")
+    return SignatureInfo("invalid", data.get("Signer") or "", f"{reason}. {message}".strip())
 
 
 def _gpg_detached(path: Path) -> SignatureInfo:

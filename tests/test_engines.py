@@ -18,6 +18,10 @@ from snapcast.core.versions import compare_versions
 from snapcast.installer.engine import InstallRequest
 from tests.conftest import FakeSource
 
+HOST = "windows" if os.name == "nt" else "linux"           # OS family the tests run on
+FOREIGN = "linux" if HOST == "windows" else "windows"
+linux_only = pytest.mark.skipif(HOST != "linux", reason="Linux-only package format")
+
 
 # ------------------------------------------------------------------ catalog / layout
 def test_layout_created_and_marker(ctx):
@@ -60,6 +64,17 @@ def _add_appimage(ctx, tmp_path, name="Tool-1.2.0-x86_64.AppImage", meta=None):
     return item_id, ctx.db.library_item(item_id)
 
 
+def _add_portable(ctx, tmp_path, name="MyTool-2.0.zip", meta=None):
+    z = tmp_path / name
+    with zipfile.ZipFile(z, "w") as zf:
+        info = zipfile.ZipInfo("MyTool/mytool")
+        info.external_attr = 0o755 << 16
+        zf.writestr(info, "#!/bin/sh\necho hi\n" * 50)
+        zf.writestr("MyTool/readme.txt", "x")
+    item_id = ctx.library.add_file(z, HOST, "Utilities", meta or {"name": "MyTool"})
+    return item_id, ctx.db.library_item(item_id)
+
+
 def test_library_add_scan_and_remove(ctx, tmp_path):
     item_id, item = _add_appimage(ctx, tmp_path)
     assert item["format"] == "appimage" and item["arch"] == "x64" and len(item["sha256"]) == 64
@@ -69,7 +84,7 @@ def test_library_add_scan_and_remove(ctx, tmp_path):
     st = ctx.library.scan()
     assert st.total == 2 and st.hashed == 1
     win = [i for i in ctx.db.library_items() if i["os"] == "windows"][0]
-    assert win["app_id"] == "firefox" and not ctx.library.compatibility(win)[0]
+    assert win["app_id"] == "firefox" and ctx.library.compatibility(win)[0] == (HOST == "windows")
     ctx.library.remove_item(item_id)
     assert not (ctx.layout.software / "Linux/Utilities/Tool-1.2.0-x86_64.AppImage").exists()
 
@@ -87,6 +102,7 @@ def test_insufficient_usb_storage(ctx, tmp_path, monkeypatch):
 
 
 # ------------------------------------------------------------------------- installer
+@linux_only
 def test_install_appimage_from_library_and_uninstall(ctx, tmp_path):
     from snapcast.platforms.linux.appimage import AppImageSource
 
@@ -109,30 +125,27 @@ def test_install_appimage_from_library_and_uninstall(ctx, tmp_path):
 
 
 def test_corrupted_installer_is_never_run(ctx, tmp_path):
-    item_id, item = _add_appimage(ctx, tmp_path)
+    from snapcast.platforms.portable import PortableDeploymentSource
+
+    ctx.sources["portable"] = PortableDeploymentSource(ctx)
+    item_id, item = _add_portable(ctx, tmp_path)
     path = ctx.layout.resolve_relative(item["rel_path"])
     st = path.stat()
     data = bytearray(path.read_bytes())
-    data[5] ^= 0xFF                         # flip a bit, keep size and mtime
+    data[-30] ^= 0xFF                       # flip a bit, keep size and mtime
     path.write_bytes(bytes(data))
     os.utime(path, (st.st_atime, st.st_mtime))
-    plan = ctx.installer.plan(InstallRequest("Tool", library_item_id=item_id))
+    plan = ctx.installer.plan(InstallRequest("MyTool", library_item_id=item_id))
     res = ctx.installer.execute(plan)
     assert not res.ok and "checksum" in res.message.lower()
-    assert not (Path.home() / "Applications" / path.name).exists()
+    assert not ctx.sources["portable"].list_installed()
 
 
 def test_portable_zip_deploy_and_remove(ctx, tmp_path):
     from snapcast.platforms.portable import PortableDeploymentSource
 
     ctx.sources["portable"] = PortableDeploymentSource(ctx)
-    z = tmp_path / "MyTool-2.0.zip"
-    with zipfile.ZipFile(z, "w") as zf:
-        info = zipfile.ZipInfo("MyTool/mytool")
-        info.external_attr = 0o755 << 16
-        zf.writestr(info, "#!/bin/sh\necho hi\n")
-        zf.writestr("MyTool/readme.txt", "x")
-    item_id = ctx.library.add_file(z, "linux", "Utilities", {"name": "MyTool"})
+    item_id, _ = _add_portable(ctx, tmp_path)
     plan = ctx.installer.plan(InstallRequest("MyTool", library_item_id=item_id))
     assert plan.stage_src is not None and not plan.preview.blocked_reason
     assert ctx.installer.execute(plan).ok
@@ -145,14 +158,17 @@ def test_portable_zip_deploy_and_remove(ctx, tmp_path):
 
 
 def test_unsupported_and_incompatible_formats(ctx, tmp_path):
-    (ctx.layout.software / "Windows" / "Utilities" / "tool.msi").write_bytes(b"x")
+    # An installer for the other operating system is never offered.
+    folder, name, fmt = (("Windows", "tool.msi", "msi") if HOST == "linux" else ("Linux", "tool_1.0_amd64.deb", "deb"))
+    (ctx.layout.software / folder / "Utilities" / name).write_bytes(b"x")
     ctx.library.scan()
-    item = [i for i in ctx.db.library_items() if i["format"] == "msi"][0]
+    item = [i for i in ctx.db.library_items() if i["format"] == fmt][0]
     plan = ctx.installer.plan(InstallRequest("tool", library_item_id=item["id"]))
     assert "Not compatible" in plan.preview.blocked_reason
     assert not ctx.installer.execute(plan).ok
 
 
+@linux_only
 def test_snap_without_assertion_is_blocked(ctx, tmp_path):
     ctx.sources["snap"] = FakeSource(ctx)
     src = tmp_path / "foo_12.snap"
@@ -184,8 +200,12 @@ def test_catalog_install_via_package_source(ctx):
 
 
 def test_drive_disconnection_aborts_operations(ctx, tmp_path):
-    item_id, _ = _add_appimage(ctx, tmp_path)
-    plan = ctx.installer.plan(InstallRequest("Tool", library_item_id=item_id))
+    from snapcast.platforms.portable import PortableDeploymentSource
+
+    ctx.sources["portable"] = PortableDeploymentSource(ctx)
+    item_id, _ = _add_portable(ctx, tmp_path)
+    plan = ctx.installer.plan(InstallRequest("MyTool", library_item_id=item_id))
+    assert not plan.preview.blocked_reason, plan.preview.blocked_reason
     ctx.layout.marker.unlink()                      # simulate the drive disappearing
     res = ctx.installer.execute(plan)
     assert not res.ok and "drive" in res.message.lower()
@@ -228,11 +248,11 @@ def test_updates_from_sources_and_library(ctx, tmp_path):
     src = FakeSource(ctx, apps=[app], updates=[UpdateInfo("tool", "fake", "tool", "1.0.0", "1.1.0")])
     ctx.sources["fake"] = src
     data = json.loads(ctx.layout.catalog_file.read_text())
-    data["apps"].append({"id": "tool", "name": "Tool", "category": "System Utilities", "os": ["linux"],
+    data["apps"].append({"id": "tool", "name": "Tool", "category": "System Utilities", "os": ["linux", "windows"],
                          "packages": {"fake": "tool"}})
     ctx.layout.catalog_file.write_text(json.dumps(data))
     ctx.catalog.load()
-    _add_appimage(ctx, tmp_path, meta={"name": "Tool", "app_id": "tool", "version": "1.2.0"})
+    _add_portable(ctx, tmp_path, "Tool-1.2.0.zip", meta={"name": "Tool", "app_id": "tool", "version": "1.2.0"})
     ctx.scanner.scan()
     chk = ctx.updater.check()
     sources = sorted(u.source.split(":")[0] for u in chk.updates)
@@ -246,7 +266,8 @@ def test_updates_from_sources_and_library(ctx, tmp_path):
 # --------------------------------------------------------------------------- backup
 @pytest.fixture
 def config_app(ctx):
-    cfg = Path.home() / ".config" / "demoapp"
+    # Where the catalog entry below says DemoApp keeps its settings on this OS.
+    cfg = (Path(os.environ["APPDATA"]) if HOST == "windows" else Path.home() / ".config") / "demoapp"
     cfg.mkdir(parents=True)
     (cfg / "settings.json").write_text('{"theme": "dark"}')
     (cfg / "logins.json").write_text('{"password": "hunter2"}')

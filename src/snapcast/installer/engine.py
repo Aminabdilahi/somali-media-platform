@@ -164,8 +164,8 @@ class InstallerEngine:
             if sig.status == "valid":
                 pv.integrity += f"\nDigital signature valid: {sig.signer}"
             elif sig.status == "invalid":
-                pv.blocked_reason = ("The installer's digital signature is INVALID. It may have been modified. "
-                                     f"Refusing to run it.\n{sig.detail}")
+                pv.blocked_reason = ("The installer's digital signature could not be accepted: "
+                                     f"{sig.detail or 'verification failed'}\nSnapCast will not run it.")
                 return plan
             elif sig.status == "unsigned":
                 if windows_fmt:

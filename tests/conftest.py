@@ -64,6 +64,10 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(user_home))
     monkeypatch.setenv("XDG_DATA_HOME", str(user_home / ".local" / "share"))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(user_home / ".config"))
+    # Windows equivalents, so nothing is written to the real user profile.
+    monkeypatch.setenv("USERPROFILE", str(user_home))
+    monkeypatch.setenv("APPDATA", str(user_home / "AppData" / "Roaming"))
+    monkeypatch.setenv("LOCALAPPDATA", str(user_home / "AppData" / "Local"))
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: user_home))
     drive = tmp_path / "usb" / "SnapCast"
     return drive

@@ -1,5 +1,6 @@
 """Security primitives: path containment, validation, command execution, integrity."""
 
+import os
 import threading
 import time
 from pathlib import Path
@@ -132,4 +133,17 @@ def test_drive_authorization_detects_changed_launcher(tmp_path):
     assert store.status("drive-1", launcher) == "changed"
     store.revoke("drive-1")
     assert store.status("drive-1", launcher) == "unknown"
-    assert Path(store.path).stat().st_mode & 0o077 == 0
+    if os.name != "nt":   # POSIX permissions; on Windows the file lives in the per-user profile
+        assert Path(store.path).stat().st_mode & 0o077 == 0
+
+
+def test_runner_does_not_wait_for_background_children(monkeypatch):
+    # The program exits, but a child it left running still holds the output
+    # pipe (as some installers' updater services do). The runner must return.
+    import snapcast.security.runner as runner_mod
+
+    monkeypatch.setattr(runner_mod, "_EXITED_DRAIN", 1.0)
+    start = time.monotonic()
+    res = run(make_cmd("sh", "-c", "sleep 30 & echo started"))
+    assert res.returncode == 0 and "started" in res.output
+    assert time.monotonic() - start < 10

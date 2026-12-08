@@ -94,6 +94,11 @@ def _base_env(extra: dict[str, str] | None) -> dict[str, str]:
     return {k: v for k, v in env.items() if v is not None}
 
 
+# How long to keep reading output after the process has exited (or was stopped).
+_EXITED_DRAIN = 10.0
+_STOPPED_DRAIN = 2.0
+
+
 def _kill_tree(proc: subprocess.Popen) -> None:
     if proc.poll() is not None:
         return
@@ -185,17 +190,34 @@ def run(
 
     wd = threading.Thread(target=watchdog, daemon=True)
     wd.start()
-    try:
+
+    def reader() -> None:
         assert proc.stdout is not None
-        for raw in iter(proc.stdout.readline, b""):
-            line = raw.decode("utf-8", errors="replace").rstrip("\r\n")
-            # Progress bars emit carriage returns; keep the last segment.
-            if "\r" in line:
-                line = line.split("\r")[-1]
-            lines.append(line)
-            if on_output:
-                on_output(line)
+        try:
+            for raw in iter(proc.stdout.readline, b""):
+                line = raw.decode("utf-8", errors="replace").rstrip("\r\n")
+                # Progress bars emit carriage returns; keep the last segment.
+                if "\r" in line:
+                    line = line.split("\r")[-1]
+                lines.append(line)
+                if on_output:
+                    on_output(line)
+        except (OSError, ValueError):
+            pass    # pipe closed underneath us
+
+    rd = threading.Thread(target=reader, daemon=True)
+    rd.start()
+    try:
         rc = proc.wait()
+        # A background child (for example an installer's updater service) can
+        # inherit the output pipe and keep it open long after the program we
+        # started has exited - on Windows it may also survive taskkill /T. Read
+        # what is left, but never wait for that child: the operation is over.
+        stopped = (cancel is not None and cancel.cancelled) or timed_out.is_set()
+        rd.join(timeout=_STOPPED_DRAIN if stopped else _EXITED_DRAIN)
+        if rd.is_alive():
+            log.info("output pipe still held by a background process after %s exited; not waiting for it",
+                     argv[0])
     finally:
         if cancel:
             cancel.remove(killer)
