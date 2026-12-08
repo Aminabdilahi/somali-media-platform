@@ -9,6 +9,7 @@ def build_pages(main) -> dict:
     from .install import InstallPage
     from .installed import InstalledPage
     from .library import LibraryPage
+    from .remote import RemotePage
     from .settings import SettingsPage
     from .sysinfo import SystemInfoPage
     from .uninstall import UninstallPage
@@ -25,5 +26,6 @@ def build_pages(main) -> dict:
         "downloads": DownloadsPage(main),
         "system": SystemInfoPage(main),
         "activity": ActivityPage(main),
+        "remote": RemotePage(main),
         "settings": SettingsPage(main),
     }

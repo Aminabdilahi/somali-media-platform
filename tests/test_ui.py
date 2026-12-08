@@ -88,7 +88,29 @@ def test_main_window_builds_and_every_page_opens(qapp, ctx):
             w.nav.setCurrentRow(i)
             pump(qapp, 0.1)
             assert w.pages[key].isVisible(), key
-        assert len(NAV) == 11
+        assert len(NAV) == 12
+    finally:
+        _drain(qapp)
+        w.close()
+        pump(qapp, 0.1)
+
+
+def test_remote_support_page_switches_the_agent_on_and_off(qapp, ctx):
+    from snapcast.ui.main_window import MainWindow
+
+    w = MainWindow(ctx)
+    try:
+        page = w.pages["remote"]
+        assert not page.agent.enabled and page.code.text() == ""
+        page.toggle()
+        assert page.agent.enabled and page.agent.port
+        code = page.agent.snapshot()["pair_code"]
+        assert page.code.text().replace(" ", "") == code
+        page.toggle()
+        assert not page.agent.enabled and page.code.text() == ""
+        page.toggle()
+        page.shutdown()                      # closing SnapCast closes the port
+        assert not page.agent.enabled
     finally:
         _drain(qapp)
         w.close()

@@ -27,6 +27,8 @@ _PATHS = {
     "activity": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     "settings": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/>'
                 '<circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    "remote": '<rect x="2.5" y="4" width="19" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+              '<path d="m10 8 4 2-4 2z"/>',
     "usb": '<path d="M12 2v14"/><path d="m9 5 3-3 3 3"/><path d="M12 11 7 8.5V6"/><rect x="5.5" y="4" width="3" height="2"/>'
            '<path d="M12 13l5-2.5V8"/><circle cx="17" cy="7" r="1.5"/><circle cx="12" cy="19" r="2.5"/>',
     "refresh": '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',

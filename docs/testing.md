@@ -20,7 +20,8 @@ against an isolated home directory, a temporary "drive" and an in-memory
 | `tests/test_parsers.py` | Output parsers for dpkg/apt, rpm/dnf, flatpak, snap, winget, the registry, Appx, Windows command lines and MSI product codes, desktop entries, os-release, `/proc/mounts`, and library file-name heuristics. These are pure functions, so the Windows parsers are tested on Linux too. |
 | `tests/test_security.py` | `safe_join` traversal/symlink escapes, identifier validation (option and shell injection), PowerShell quoting, file-name sanitizing, the runner (no shell, streaming, exit codes, missing programs, timeouts, cancellation that kills the process tree), SHA-256 verification, zip-slip, drive-authorization fingerprinting. |
 | `tests/test_engines.py` | Layout and marker, catalog validation, version comparison, library add/scan/remove, install/uninstall/update/backup/restore/download flows (see the scenario table below). |
-| `tests/test_ui.py` | The main window builds and all 11 pages open; the review dialog blocks when nothing can run and requires the acknowledgement; the operation dialog runs jobs and reports failures. |
+| `tests/test_remote.py` | The remote-support agent over its real HTTP interface: loopback only and Host-header check, CORS and Private Network Access preflight, pairing code limits, token and origin checks, nothing controlled before the owner approves, input validation, held keys released on stop, write services wait for the owner, services still work without input control, the pairing code is never readable by the website. |
+| `tests/test_ui.py` | The main window builds and all 12 pages open; the review dialog blocks when nothing can run and requires the acknowledgement; the operation dialog runs jobs and reports failures. |
 
 ### Specification scenarios → tests
 

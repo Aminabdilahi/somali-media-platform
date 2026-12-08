@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Callable
+
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QMessageBox
 
@@ -45,7 +47,18 @@ def _show_error(parent, msg, detail=""):
     QMessageBox.warning(parent, "SnapCast", msg + (f"\n\n{detail[-1200:]}" if detail else ""))
 
 
-def run_install_flow(main, requests, silent: bool, title: str = "Review installation") -> None:
+# on_finished(ok, message) reports the outcome to whoever asked (e.g. a remote helper).
+Finished = Callable[[bool, str], None]
+
+
+def _fail(parent, msg, detail, on_finished: Finished | None) -> None:
+    if on_finished:
+        on_finished(False, msg)
+    _show_error(parent, msg, detail)
+
+
+def run_install_flow(main, requests, silent: bool, title: str = "Review installation",
+                     on_finished: Finished | None = None) -> None:
     ctx = main.ctx
 
     def plan_all(token, out, progress):
@@ -68,19 +81,22 @@ def run_install_flow(main, requests, silent: bool, title: str = "Review installa
         if dlg.exec() != ReviewDialog.Accepted:
             for p in plans:
                 ctx.installer.discard(p)
+            if on_finished:
+                on_finished(False, "The person at the computer declined.")
             return
         jobs = [(p.request.name, (lambda pl: lambda tok, out: ctx.installer.execute(pl, tok, out))(p))
                 for p in plans if not p.preview.blocked_reason]
         for p in plans:
             if p.preview.blocked_reason:
                 ctx.installer.discard(p)
-        _run_jobs(main, "Installing applications", jobs)
+        _run_jobs(main, "Installing applications", jobs, on_finished=on_finished, plans=plans)
 
     run_with_busy(main, "Preparing installation plan (checking dependencies and sources)…", plan_all, planned,
-                  lambda m, d: _show_error(main, m, d))
+                  lambda m, d: _fail(main, m, d, on_finished))
 
 
-def run_uninstall_flow(main, apps: list[InstalledApp], silent: bool) -> None:
+def run_uninstall_flow(main, apps: list[InstalledApp], silent: bool, title: str = "Review removal",
+                       on_finished: Finished | None = None) -> None:
     ctx = main.ctx
 
     def plan_all(token, out, progress):
@@ -92,19 +108,21 @@ def run_uninstall_flow(main, apps: list[InstalledApp], silent: bool) -> None:
         return plans
 
     def planned(plans):
-        dlg = ReviewDialog("Review removal", [(p.preview.title, p.preview) for p in plans], "Remove", danger=True,
+        dlg = ReviewDialog(title, [(p.preview.title, p.preview) for p in plans], "Remove", danger=True,
                            acknowledgement="I understand that the applications listed above will be removed "
                                            "from this computer.")
         if dlg.exec() != ReviewDialog.Accepted:
+            if on_finished:
+                on_finished(False, "The person at the computer declined.")
             return
         jobs = [(p.app.name, (lambda pl: lambda tok, out: ctx.uninstaller.execute(pl, tok, out))(p))
                 for p in plans if not p.preview.blocked_reason]
-        _run_jobs(main, "Removing applications", jobs)
+        _run_jobs(main, "Removing applications", jobs, on_finished=on_finished, plans=plans)
 
-    run_with_busy(main, "Analysing removal consequences…", plan_all, planned, lambda m, d: _show_error(main, m, d))
+    run_with_busy(main, "Analysing removal consequences…", plan_all, planned, lambda m, d: _fail(main, m, d, on_finished))
 
 
-def run_update_flow(main, updates) -> None:
+def run_update_flow(main, updates, title: str = "Review updates", on_finished: Finished | None = None) -> None:
     ctx = main.ctx
 
     def plan_all(token, out, progress):
@@ -116,18 +134,24 @@ def run_update_flow(main, updates) -> None:
         return res
 
     def planned(plans):
-        dlg = ReviewDialog("Review updates", [(p.preview.title, p.preview) for p in plans], "Update")
+        dlg = ReviewDialog(title, [(p.preview.title, p.preview) for p in plans], "Update")
         if dlg.exec() != ReviewDialog.Accepted:
+            if on_finished:
+                on_finished(False, "The person at the computer declined.")
             return
         jobs = [(p.update.app_name, (lambda pl: lambda tok, out: ctx.updater.execute(pl, tok, out))(p))
                 for p in plans if not p.preview.blocked_reason]
-        _run_jobs(main, "Updating applications", jobs, refresh_updates=True)
+        _run_jobs(main, "Updating applications", jobs, refresh_updates=True, on_finished=on_finished, plans=plans)
 
-    run_with_busy(main, "Preparing updates…", plan_all, planned, lambda m, d: _show_error(main, m, d))
+    run_with_busy(main, "Preparing updates…", plan_all, planned, lambda m, d: _fail(main, m, d, on_finished))
 
 
-def _run_jobs(main, title, jobs, refresh_updates: bool = False) -> None:
+def _run_jobs(main, title, jobs, refresh_updates: bool = False, on_finished: Finished | None = None,
+              plans=None) -> None:
     if not jobs:
+        if on_finished:
+            reasons = "; ".join(p.preview.blocked_reason for p in (plans or []) if p.preview.blocked_reason)
+            on_finished(False, reasons or "Nothing to do: the operation was blocked.")
         QMessageBox.information(main, "SnapCast", "Nothing to do: every selected operation was blocked.")
         return
     dlg = OperationDialog(title, jobs, main)
@@ -139,6 +163,8 @@ def _run_jobs(main, title, jobs, refresh_updates: bool = False) -> None:
         main.state.activity_changed.emit()
         if refresh_updates:
             main.state.updates_changed.emit(None)
+        if on_finished:
+            on_finished(ok == len(results), "; ".join(f"{name}: {r.message}" for name, r in results))
 
     dlg.completed.connect(after)
     dlg.exec()

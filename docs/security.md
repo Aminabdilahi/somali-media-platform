@@ -56,6 +56,31 @@ designed to do nothing that the user hasn't seen and confirmed. It works
 - `-ExecutionPolicy Bypass` is passed only to the inline elevation command that
   SnapCast generates itself. No script file is run.
 
+## Remote support
+
+The **Remote Support** page lets a helper control the computer through the SnapCast
+website. It is off until the user switches it on and is never started automatically.
+
+- The agent listens on `127.0.0.1` only, and refuses requests whose `Host` header is
+  not the loopback address (protection against DNS rebinding).
+- A website must first send the 6-digit pairing code shown in SnapCast. Codes are
+  random, single use, and replaced after five wrong attempts. Only `https` origins
+  (and `http://localhost` for development) can pair.
+- After pairing, every request needs the 256-bit session token and must come from the
+  same origin. The pairing code itself is never returned to the website.
+- Nothing is controlled until the person at the computer approves the session in a
+  SnapCast dialog. A red always-on-top bar with **Stop remote control** is shown for
+  the whole session.
+- Input is checked against a fixed list: pointer positions between 0 and 1, the three
+  mouse buttons, the wheel, a fixed table of physical keys, and text up to 2000
+  characters. There is no command execution; unknown event types are refused.
+- Read services (system info, apps, catalog, update check) answer directly. Install,
+  uninstall, update and backup go through the same review dialogs as local use and
+  only run if the person at the computer confirms.
+- Ending the session releases any held keys and mouse buttons. Switching off,
+  closing SnapCast or removing the drive closes the port.
+- SnapCast does not bypass UAC, the lock screen or Wayland's input protection.
+
 ## Reporting problems
 
 Include `SnapCast/Logs/snapcast.log` and the *System Information* report (the

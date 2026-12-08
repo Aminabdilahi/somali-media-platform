@@ -39,7 +39,8 @@ scanner/   installer/   uninstaller/   updater/      backup/      catalog/
 | `database/` | SQLite on the drive: catalog, library items, activity log, update history, backups, deployments. Journal mode `DELETE` with `synchronous=FULL`, because WAL files don't suit removable media. |
 | `security/` | The command runner, identifier validation, elevation, and checksum and signature checks. See [security.md](security.md). |
 | `notifications/` | The optional per-user USB helper: drive watcher, drive authorization store, tray/notification UI and autostart integration. |
-| `ui/` | Main window, 11 pages, theme (generated QSS, dark and light), icons (inline SVG), table models with filter proxies, background workers. |
+| `remote/` | Remote support: a local agent on `127.0.0.1` (`agent.py`) that the SnapCast website pairs with, mouse/keyboard injection (`injector.py`: Windows `SendInput`, Linux X11 XTest; Wayland refused), the physical-key table (`keymap.py`) and the read/write services (`services.py`). |
+| `ui/` | Main window, 12 pages, theme (generated QSS, dark and light), icons (inline SVG), table models with filter proxies, background workers. |
 
 ## The operation pipeline
 

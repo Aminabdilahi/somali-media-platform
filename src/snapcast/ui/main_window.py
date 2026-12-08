@@ -81,6 +81,7 @@ NAV = [
     ("downloads", "Downloads"),
     ("system", "System Information"),
     ("activity", "Activity History"),
+    ("remote", "Remote Support"),
     ("settings", "Settings"),
 ]
 
@@ -227,6 +228,9 @@ class MainWindow(QMainWindow):
         if not present and not self._drive_lost:
             self._drive_lost = True
             cancel_all()
+            remote = self.pages.get("remote")
+            if remote:
+                remote.shutdown()           # nobody keeps controlling a computer SnapCast can't manage
             self.stack.setEnabled(False)
             self.global_banner.show_message(
                 "The SnapCast USB drive was disconnected. Running operations were cancelled. "
@@ -258,5 +262,8 @@ class MainWindow(QMainWindow):
                 return
             cancel_all()
         self.drive_timer.stop()
+        remote = self.pages.get("remote")
+        if remote:
+            remote.shutdown()
         self.ctx.close()
         super().closeEvent(e)

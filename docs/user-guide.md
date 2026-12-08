@@ -1,6 +1,6 @@
 # User guide
 
-SnapCast's window has eleven pages, listed on the left. Every action that changes
+SnapCast's window has twelve pages, listed on the left. Every action that changes
 the computer goes through the same two steps:
 
 1. **Review.** A dialog lists exactly what will happen: the commands that will run,
@@ -114,6 +114,37 @@ text, for example for a support request.
 Every operation (scan, install, uninstall, update, backup, restore, download,
 settings change) with time, result and details. It can be filtered and exported to
 CSV. Detailed logs are in `SnapCast/Logs/`.
+
+## Remote Support
+Lets someone you trust see your screen and help you through the SnapCast website
+(**Live Share**), with your permission at every step.
+
+1. On the SnapCast website, press **Share my screen** and share your **entire
+   screen**, then send the invitation link to the helper.
+2. In SnapCast, open **Remote Support** and switch on **Allow remote support**.
+   SnapCast shows a 6-digit pairing code.
+3. Type that code on the website under **Remote control through SnapCast** and press
+   **Connect SnapCast**. The code works once. After five wrong codes a new one is made.
+4. When the helper presses **Request control**, SnapCast asks you: **Allow access**
+   or **Decline**. Nothing is controlled before you allow it.
+5. While control is on, a red bar stays on top of the screen with **Stop remote
+   control**. The helper's mouse, keyboard and typed text reach your computer.
+6. The helper can also read system information, the installed apps, the catalog and
+   available updates. **Installing, removing, updating and backing up** each open the
+   normal review dialog on your screen first, titled with who asked. Nothing runs
+   unless you confirm it there.
+
+Remote control ends when you press **Stop remote control**, switch remote support
+off, stop sharing your screen, close the website, unplug the drive or close
+SnapCast. Held keys and mouse buttons are released when it ends.
+
+Limits:
+- **Linux with Wayland:** the helper can watch and use the services, but mouse and
+  keyboard control needs an X11 session (choose "Ubuntu on Xorg" or similar at login).
+- Administrator prompts (UAC on Windows, password dialogs on Linux) and the lock
+  screen can't be controlled remotely. The person at the computer answers them.
+- With several monitors, the helper controls the main one; share that screen.
+- Some networks block direct connections; the website then needs a TURN server.
 
 ## Settings
 - **Appearance:** dark or light theme.
