@@ -39,7 +39,9 @@ def linux_mount_for(path: Path, mounts: list[tuple[str, str, str]] | None = None
             mounts = parse_mounts(Path("/proc/self/mounts").read_text())
         except OSError:
             mounts = []
-    p = str(path.resolve())
+    # Mount points are POSIX paths. Only resolve on POSIX: on Windows, resolve()
+    # would turn "/media/x" into "C:\\media\\x" and nothing would match.
+    p = str(path.resolve()) if os.name == "posix" else path.as_posix()
     best = ("", "/", "")
     for dev, mp, fs in mounts:
         if (p == mp or p.startswith(mp.rstrip("/") + "/")) and len(mp) >= len(best[1]):
