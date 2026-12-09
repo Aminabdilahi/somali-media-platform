@@ -53,6 +53,39 @@ function newCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return [...crypto.getRandomValues(new Uint8Array(10))].map((b) => alphabet[b % alphabet.length]).join("");
 }
+const SITE = `${location.origin}${location.pathname}`;
+const inviteUrl = () => `${SITE}?join=${S.code}`;
+const inApp = () => !!window.Capacitor?.isNativePlatform?.();
+
+function toast(message) {
+  const t = $("toast");
+  t.textContent = message; t.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.hidden = true; }, 2500);
+}
+function qrDataUrl(text) {
+  if (!window.qrcode) return "";
+  const q = window.qrcode(0, "M");
+  q.addData(text);
+  q.make();
+  return q.createDataURL(5, 2);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast("Link-ga waa la koobiyeeyay ✓"); }
+  catch { window.prompt("Koobi link-gan:", text); }
+}
+// Android app: the system share sheet (WhatsApp, SMS…); browsers: Web Share; otherwise copy.
+async function shareLink(url, title, text) {
+  try {
+    const share = window.Capacitor?.Plugins?.Share;
+    if (inApp() && share) { await share.share({ title, text, url, dialogTitle: title }); return; }
+    if (navigator.share) { await navigator.share({ title, text, url }); return; }
+  } catch (e) {
+    if (e?.name === "AbortError" || /cancel/i.test(String(e?.message || e))) return;
+  }
+  await copyText(url);
+}
+
 function showSession() { $("start").hidden = true; $("session").hidden = false; render(); }
 const controlActive = () => S.role === "guest" && S.control === "active" && S.controlInput && !S.ended;
 
@@ -86,6 +119,8 @@ function openHostPeer() {
   setStatus("Waa la diyaarinayaa…");
   peer.on("open", () => {
     $("code").textContent = S.code;
+    $("inviteLink").textContent = inviteUrl();
+    $("inviteQr").src = qrDataUrl(inviteUrl());
     setStatus("Sugaya caawiyaha. Link-ga u dir qofka aad aaminsan tahay oo keliya.");
     log("Fadhiga waa la abuuray.");
     render();
@@ -463,7 +498,7 @@ const STATUS = { sent: "la diray", running: "waa socdaa…", pending: "sugaya og
 function render() {
   const host = S.role === "host", guest = S.role === "guest", live = !S.ended;
   $("roleLabel").textContent = host ? "CODE-KA FADHIGA · adiga ayaa wadaagaya" : "CODE-KA FADHIGA · waxaad tahay caawiye";
-  $("btnCopy").hidden = !(host && live && S.peer?.open);
+  $("inviteCard").hidden = !(host && live && S.peer?.open && !S.conn?.open);
   $("btnEnd").textContent = live ? (host ? "Dhammee fadhiga" : "Ka bax") : "Bilow mar kale";
   $("btnEnd").className = live ? "danger" : "primary";
 
@@ -603,15 +638,22 @@ $("btnEnd").addEventListener("click", () => {
   if (S.ended) location.href = location.pathname;
   else endSession(S.role === "host" ? "Waad dhammaysay fadhiga." : "Waad ka baxday fadhiga.");
 });
-$("btnCopy").addEventListener("click", async () => {
-  const url = `${location.origin}${location.pathname}?join=${S.code}`;
-  try { await navigator.clipboard.writeText(url); $("btnCopy").textContent = "Link-ga waa la koobiyeeyay ✓"; }
-  catch { window.prompt("Koobi link-gan:", url); }
-  setTimeout(() => { $("btnCopy").textContent = "Koobi link-ga martiqaadka"; }, 2500);
-});
+$("btnCopy").addEventListener("click", () => copyText(inviteUrl()));
+$("btnShare").addEventListener("click", () => shareLink(inviteUrl(), "SnapCast: ku biir shaashaddayda",
+  `Ku biir shaashaddayda SnapCast. Code: ${S.code}`));
+for (const id of ["btnShareSite", "btnShareSite2"]) {
+  $(id).addEventListener("click", () => shareLink(SITE, "SnapCast", "SnapCast: wadaag shaashaddaada, hel caawimaad fog. Bilaash."));
+}
 window.addEventListener("beforeunload", () => { if (S.role && !S.ended) endSession(); });
 
-if (!navigator.mediaDevices?.getDisplayMedia) $("noShare").hidden = false;
+if (!navigator.mediaDevices?.getDisplayMedia) {
+  $("noShare").hidden = false;
+  $("btnHost").disabled = true;
+  document.body.classList.add("no-share");
+}
+// Inside the Android app the APK download is pointless.
+if (inApp()) { $("navApp").hidden = true; $("appSection").hidden = true; }
+$("siteQr").src = qrDataUrl(SITE);
 const invite = new URLSearchParams(location.search).get("join");
 if (invite) {
   $("joinCode").value = invite.toUpperCase().replace(/[^A-Z0-9]/g, "");

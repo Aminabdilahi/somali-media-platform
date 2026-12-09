@@ -10,8 +10,10 @@ database or account.
   management (system info, apps, install, remove, update, backup) then work, and every install,
   removal, update or backup is approved again on the owner's screen.
 
+Android app: `SnapCast.apk` opens this site directly (share sheet for invitation links).
+
 Files: `index.html`, `styles.css`, `app.js` (sessions, relay, control surface, management panel),
-`agent.js` (client for SnapCast's local agent on 127.0.0.1:47821), `peerjs.min.js` (PeerJS 1.5.5, MIT).
+`agent.js` (client for SnapCast's local agent on 127.0.0.1:47821), `peerjs.min.js` (PeerJS 1.5.5, MIT), `qrcode.js` (qrcode-generator, MIT).
 
 The free public PeerJS server only introduces the two browsers; video and control go directly between
 them. Very strict networks can block direct connections (a TURN relay would be needed).

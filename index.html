@@ -2,77 +2,122 @@
 <html lang="so">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SnapCast Remote: shaashad live iyo maamul fog</title>
-  <meta name="description" content="Wadaag shaashaddaada si live ah, una oggolow qof aad aaminsan tahay inuu kaa caawiyo, adigoo oggolaanaya tallaabo kasta.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SnapCast: shaashad live iyo caawimaad fog</title>
+  <meta name="description" content="Wadaag shaashaddaada si live ah, hel caawimaad fog. Bilaash, aan account u baahnayn, adigoo oggolaanaya tallaabo kasta.">
+  <meta name="theme-color" content="#ff4393">
+  <meta property="og:title" content="SnapCast: shaashad live iyo caawimaad fog">
+  <meta property="og:description" content="Wadaag shaashaddaada, ku biir fadhi, ama hel caawimaad fog. Bilaash.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://localhost:*; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff4393'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="peerjs.min.js" defer></script>
+  <script src="qrcode.js" defer></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./"><span class="logo">▶</span> SnapCast <small>Remote</small></a>
-    <span class="muted small">Bilaash · aan account u baahnayn</span>
+    <a class="brand" href="./"><span class="logo">▶</span><span>SnapCast</span></a>
+    <nav class="row">
+      <a id="navApp" class="pill ghost" href="SnapCast.apk" download>📱 App-ka</a>
+      <button id="btnShareSite" class="pill">🔗 La wadaag</button>
+    </nav>
   </header>
 
   <main>
+    <!-- ======================= landing ======================= -->
     <section id="start">
-      <p class="eyebrow">Shaashad live ah</p>
-      <h1>Wadaag shaashaddaada, hel caawimaad fog</h1>
-      <p class="lead">Qofka aad aaminsan tahay wuxuu arkaa shaashaddaada isla markiiba. Haddii aad haysato
-        <b>SnapCast USB Manager</b>, wuxuu kaloo maamuli karaa mouse-ka, keyboard-ka iyo barnaamijyada,
-        laakiin kaliya marka aad adigu oggolaato.</p>
+      <div class="hero">
+        <span class="badge">● Bilaash · aan account u baahnayn</span>
+        <h1>Wadaag shaashaddaada.<br><span class="grad">Hel caawimaad fog.</span></h1>
+        <p class="lead">Qofka aad aaminsan tahay wuxuu arkaa shaashaddaada isla markiiba, meel kasta oo uu joogo.
+          Adiga ayaa oggolaanaya tallaabo kasta.</p>
+      </div>
 
-      <div class="grid2">
-        <div class="card">
+      <div class="actions">
+        <div class="card action">
+          <div class="icon pink">🖥️</div>
           <h2>Wadaag shaashaddayda</h2>
-          <p class="muted">Waxaad helaysaa code iyo link aad u dirto caawiyaha. Kombiyuutar (Chrome, Edge ama Firefox) ayaa loo baahan yahay.</p>
-          <button id="btnHost" class="primary">Wadaag shaashaddayda</button>
-          <p id="noShare" class="small muted" hidden>Qalabkan ma wadaagi karo shaashaddiisa (taleefannadu way ku biiri karaan oo arki karaan). Kombiyuutar ka isticmaal.</p>
+          <p class="muted">Hel link iyo code aad u dirto caawiyaha. Kombiyuutar (Chrome, Edge ama Firefox) ayaa loo baahan yahay.</p>
+          <button id="btnHost" class="primary big">Bilow wadaagista</button>
+          <p id="noShare" class="hint" hidden>📱 Taleefanku ma wadaagi karo shaashaddiisa, laakiin wuu <b>ku biiri karaa</b> oo daawan karaa. Wadaagista ka samee kombiyuutar.</p>
         </div>
-        <div class="card">
+
+        <div class="card action">
+          <div class="icon blue">🤝</div>
           <h2>Ku biir fadhi</h2>
-          <p class="muted">Geli code-ka lagu siiyay iyo magacaaga.</p>
-          <input id="joinCode" placeholder="CODE-KA MARTIQAADKA" autocomplete="off" spellcheck="false" class="code-input">
-          <input id="joinName" placeholder="Magacaaga (waa la tusayaa qofka kale)" maxlength="60" autocomplete="name">
-          <button id="btnJoin" class="outline">Ku biir</button>
+          <p class="muted">Ma heshay link ama code? Halkan geli.</p>
+          <label class="field"><span>Code-ka</span>
+            <input id="joinCode" placeholder="TUSAALE: AB12CD34EF" autocomplete="off" spellcheck="false" class="code-input" inputmode="text"></label>
+          <label class="field"><span>Magacaaga</span>
+            <input id="joinName" placeholder="Magaca qofka kale arkayo" maxlength="60" autocomplete="name"></label>
+          <button id="btnJoin" class="dark big">Ku biir hadda</button>
         </div>
       </div>
 
-      <div class="card how">
-        <h2>Sida uu u shaqeeyo</h2>
-        <ol>
-          <li><b>Qofka kombiyuutarka:</b> riix <i>Wadaag shaashaddayda</i>, dooro <b>shaashadda oo dhan</b>, link-ga u dir caawiyaha.</li>
-          <li><b>Caawiyaha:</b> link-ga fur, magaciisa geli, riix <i>Ku biir</i>. Shaashadda ayuu arkaa.</li>
-          <li><b>Maamul fog (ikhtiyaari):</b> qofka kombiyuutarka wuxuu ka furaa <b>SnapCast USB Manager → Remote Support → Allow remote support</b>, code-ka 6-da lambar ahna halkan ayuu ku qoraa.</li>
-          <li>Caawiyuhu wuxuu riixaa <i>Codso maamul</i>. SnapCast ayaa ku weydiinaya: <b>Allow access</b> ama <b>Decline</b>. Rakibid, saarid, update iyo kaydin mid kasta mar kale ayaa lagu weydiinayaa.</li>
-          <li>Joojin waqti kasta: xariiqda cas ee SnapCast, <i>Dhammee</i>, ama joojinta wadaagista shaashadda.</li>
-        </ol>
-        <p class="small muted">Muuqaalka iyo amarrada si toos ah ayay qalabka u kala gudbaan (WebRTC, sir ah). Server-ku wuxuu kaliya isku xiraa labada dhinac; waxba ma keydiyo.</p>
+      <h2 class="section-title">Sida uu u shaqeeyo</h2>
+      <div class="steps">
+        <div class="step"><b>1</b><div><h3>Wadaag</h3><p>Riix <i>Bilow wadaagista</i>, dooro <b>shaashadda oo dhan</b>.</p></div></div>
+        <div class="step"><b>2</b><div><h3>U dir link-ga</h3><p>WhatsApp, SMS ama QR code: caawiyuhu wuu furayaa oo ku biirayaa.</p></div></div>
+        <div class="step"><b>3</b><div><h3>Caawimaad</h3><p>Caawiyuhu wuu arkaa. Maamulka waxaa loo baahan yahay <b>SnapCast USB Manager</b> iyo oggolaanshahaaga.</p></div></div>
+      </div>
+
+      <div class="features">
+        <div class="feature"><span>⚡</span><h3>Live</h3><p>Muuqaal toos ah, qalab ilaa qalab.</p></div>
+        <div class="feature"><span>🔒</span><h3>Ammaan</h3><p>Sir ah (WebRTC). Waxba lama keydiyo.</p></div>
+        <div class="feature"><span>✋</span><h3>Oggolaansho</h3><p>Maamul kasta adiga ayaa oggolaanaya, waqti kastana waad joojin kartaa.</p></div>
+        <div class="feature"><span>🧰</span><h3>Maamul</h3><p>Mouse, keyboard, rakibid, saarid, update iyo kaydin.</p></div>
+      </div>
+
+      <div id="appSection" class="card app-card">
+        <div>
+          <h2>📱 App-ka SnapCast ee Android</h2>
+          <p class="muted">Ku rakib taleefankaaga si aad u daawato oo u caawiso si fudud. Ama link-ga website-ka u dir qof kasta.</p>
+          <div class="row">
+            <a class="primary big link-btn" href="SnapCast.apk" download>⬇️ Soo deji APK</a>
+            <button id="btnShareSite2" class="outline big">🔗 La wadaag website-ka</button>
+          </div>
+          <p class="hint">Marka la rakibayo, Android wuxuu ku weydiin karaa inaad oggolaato "install unknown apps".</p>
+        </div>
+        <div class="qr-box">
+          <img id="siteQr" alt="QR code-ka website-ka" width="148" height="148">
+          <small>Scan si aad u furto</small>
+        </div>
       </div>
     </section>
 
+    <!-- ======================= session ======================= -->
     <section id="session" hidden>
       <div class="card bar">
         <div>
-          <p class="small muted" id="roleLabel"></p>
+          <p class="eyebrow" id="roleLabel"></p>
           <p class="code" id="code">…</p>
-          <p class="small" id="status"></p>
+          <p class="status"><span class="dot"></span><span id="status"></span></p>
         </div>
-        <div class="row">
-          <button id="btnCopy" class="outline" hidden>Koobi link-ga martiqaadka</button>
-          <button id="btnEnd" class="danger">Dhammee</button>
+        <button id="btnEnd" class="danger">Dhammee</button>
+      </div>
+
+      <div id="inviteCard" class="card invite" hidden>
+        <div class="invite-main">
+          <h2>U dir caawiyaha link-gan</h2>
+          <p class="muted small">Qofka aad aaminsan tahay oo keliya u dir. Hal caawiye ayaa ku biiri kara.</p>
+          <div class="link-field"><span id="inviteLink"></span></div>
+          <div class="row">
+            <button id="btnShare" class="primary">📤 La wadaag</button>
+            <button id="btnCopy" class="outline">📋 Koobi</button>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img id="inviteQr" alt="QR code-ka martiqaadka" width="148" height="148">
+          <small>Caawiyuhu ha scan gareeyo</small>
         </div>
       </div>
 
       <div id="hostAgentCard" class="card" hidden>
-        <h2>Maamul fog adigoo isticmaalaya SnapCast</h2>
+        <h2>🧰 Maamul fog (SnapCast USB Manager)</h2>
         <div id="agentOff">
           <p class="muted">Si caawiyuhu u isticmaalo mouse-kaaga iyo keyboard-kaaga una maamulo barnaamijyadaada: fur
-            <b>SnapCast USB Manager → Remote Support</b>, shid <b>Allow remote support</b>, kadibna halkan ku qor code-ka 6-da lambar ah.
-            Wadaag <b>shaashadda oo dhan</b> si click-yadu meesha saxda ah ugu dhacaan.</p>
+            <b>SnapCast USB Manager → Remote Support</b>, shid <b>Allow remote support</b>, kadibna halkan ku qor code-ka 6-da lambar ah.</p>
           <div class="row">
             <input id="agentCode" inputmode="numeric" placeholder="123 456" class="narrow code-input" autocomplete="off">
             <input id="agentPort" value="47821" class="tiny" aria-label="Port-ka SnapCast" title="Port-ka SnapCast ku tusay">
@@ -80,8 +125,7 @@
           </div>
         </div>
         <div id="agentOn" hidden>
-          <p class="muted">SnapCast ee kombiyuutarkan waa ku xiran yahay. Marka caawiyuhu codsado maamul, codsiga wuxuu ka soo muuqanayaa
-            SnapCast, halkaas ayaad ka oggolaanaysaa ama ka diidaysaa.</p>
+          <p class="muted">SnapCast waa ku xiran yahay. Marka caawiyuhu codsado maamul, SnapCast ayaa ku weydiinaya: oggolow ama diid.</p>
           <p class="strong" id="hostControlStatus"></p>
           <button id="btnUnpair" class="outline">Ka jar SnapCast</button>
         </div>
@@ -91,26 +135,26 @@
         <div class="video-card">
           <div class="video-head">
             <span id="videoTitle"></span>
-            <span class="row" id="ctrlButtons">
-              <button id="btnRequest" class="outline small-btn" hidden>Codso maamul</button>
+            <span class="row">
+              <button id="btnRequest" class="primary small-btn" hidden>✋ Codso maamul</button>
               <button id="btnStopCtrl" class="danger small-btn" hidden>Jooji maamulka</button>
             </span>
           </div>
           <div id="surface" tabindex="-1" aria-label="Shaashadda fog">
             <video id="video" autoplay playsinline muted></video>
-            <p id="videoEmpty" class="video-empty">Shaashadda weli ma iman…</p>
+            <div id="videoEmpty" class="video-empty"><span class="spinner"></span><span>Shaashadda ayaa imaanaysa…</span></div>
           </div>
           <div id="typeBox" class="row type-box" hidden>
             <input id="typed" maxlength="2000" placeholder="Qor qoraal aad u dirayso (luqad kasta)">
-            <button id="btnTyped" class="outline">Dir qoraalka</button>
+            <button id="btnTyped" class="outline">Dir</button>
           </div>
-          <p id="controlNote" class="small muted note" hidden></p>
+          <p id="controlNote" class="note" hidden></p>
         </div>
 
         <aside>
           <div id="manageCard" class="card" hidden>
-            <h2>Maamul kombiyuutarkan</h2>
-            <p class="small muted">Wuxuu ka shaqeeyaa SnapCast ee kombiyuutarka kale marka uu oggolaado maamulka. Rakibid, saarid, update iyo kaydin mid kasta mar kale ayuu oggolaanayaa.</p>
+            <h2>🧰 Maamul kombiyuutarkan</h2>
+            <p class="small muted">Wuxuu shaqeeyaa marka qofka kombiyuutarka oggolaado maamulka. Rakibid, saarid, update iyo kaydin mid kasta mar kale ayuu oggolaanayaa.</p>
             <div class="tabs" id="tabs"></div>
             <div id="manageBody"></div>
             <div id="callsBox"></div>
@@ -124,8 +168,12 @@
     </section>
 
     <p id="error" class="error" role="alert" hidden></p>
+    <div id="toast" class="toast" hidden></div>
   </main>
 
-  <footer class="small muted">SnapCast Remote · Ma jiro wax si qarsoodi ah u maamulaya kombiyuutar: qofka kombiyuutarka ayaa oggolaanaya tallaabo kasta.</footer>
+  <footer>
+    <a class="brand small-brand" href="./"><span class="logo">▶</span><span>SnapCast</span></a>
+    <p>Ma jiro wax si qarsoodi ah u maamulaya kombiyuutar: qofka kombiyuutarka ayaa oggolaanaya tallaabo kasta.</p>
+  </footer>
 </body>
 </html>
