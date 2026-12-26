@@ -78,8 +78,8 @@
             <span class="os">🪟</span><span><b>Windows 10 / 11</b><small>ZIP · ~47 MB</small></span></a>
           <a id="dlLinux" class="download" href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SnapCast-linux-x64.tar.gz">
             <span class="os">🐧</span><span><b>Linux (64-bit)</b><small>tar.gz · ~64 MB</small></span></a>
-          <a class="download" href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SnapCast-USB-portable.tar.gz">
-            <span class="os">💾</span><span><b>USB flash (labadaba)</b><small>tar.gz · ~140 MB</small></span></a>
+          <a class="download" href="#usbSection">
+            <span class="os">💾</span><span><b>USB flash (automatic)</b><small>Windows + Linux · eeg hoose ⬇</small></span></a>
         </div>
         <ol class="mini-steps">
           <li><b>Windows:</b> fur ZIP-ka (Extract all), kadib fur <code>SnapCast\SnapCast.exe</code>. Haddii Windows yiraahdo "Windows protected your PC", riix <i>More info → Run anyway</i>.</li>
@@ -88,6 +88,40 @@
         </ol>
         <p class="small muted">Hubinta file-yada: <a href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> ·
           <a href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest">Dhammaan noocyada</a></p>
+      </div>
+
+      <div id="usbSection" class="card usb-card">
+        <h2>💾 USB Flash: si automatic ah u furma</h2>
+        <p class="muted">Ku rakib SnapCast flash-ka. Kadib marka aad flash-ka geliso kombiyuutarka, SnapCast <b>isagaa is furaya</b>.</p>
+        <div class="row">
+          <a class="primary big link-btn" href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SnapCast-USB-portable.zip">⬇️ Soo deji USB package (ZIP · ~140 MB)</a>
+        </div>
+        <div class="usb-grid">
+          <ol class="usb-steps">
+            <li><b>Flash-ka diyaari.</b> 8 GB ama ka badan. Haddii aad doonto Windows iyo Linux labadaba, u format-garee <b>exFAT</b>.</li>
+            <li><b>Ku fur ZIP-ka flash-ka.</b> Extract-garee <b>xididka flash-ka</b> (tusaale <code>E:\</code>), si galka <code>SnapCast</code> uu toos ugu jiro flash-ka.</li>
+            <li><b>Mar kowaad fur.</b> Windows: <code>SnapCast\SnapCast.cmd</code>. Linux: <code>sh SnapCast/SnapCast.sh</code>.</li>
+            <li><b>Daar automatic-ga.</b> SnapCast gudihiisa: <b>USB Auto-start → Turn on automatic start</b>, kadib <i>Turn on</i>.</li>
+            <li><b>Waa diyaar!</b> Mar kasta oo aad flash-kan geliso kombiyuutarkan, SnapCast si automatic ah ayuu u furmayaa.</li>
+          </ol>
+          <figure class="shot">
+            <img src="usb-autostart-on.webp" alt="SnapCast USB Auto-start: Automatic start is on" width="1280" height="860" loading="lazy">
+            <figcaption>Interface-ka: <b>USB Auto-start</b>, automatic-ga waa daaran yahay.</figcaption>
+          </figure>
+        </div>
+        <details class="usb-more">
+          <summary>Maxaa loogu baahan yahay tallaabada 4? (ammaanka)</summary>
+          <p>Windows iyo Linux <b>ma oggola</b> in barnaamij si toos ah uga furmo flash (<code>autorun.inf</code> waa la joojiyay, fayrasyada darteed). SnapCast ma jebiyo xadkaas.
+            Taa beddelkeeda, helper yar ayaa lagu rakibayaa kombiyuutarka (adiga oo keliya, admin looma baahna). Wuxuu furaa SnapCast <b>kaliya</b> flash-yada aad oggolaatay,
+            haddii barnaamijka flash-ka la beddelona mar kale ayuu ku weydiinayaa. Kombiyuutar kasta mar keliya ayaad ku daaraysaa, waqti kastana waad ka saari kartaa
+            (<i>Turn off for this drive</i> / <i>Remove helper</i>).</p>
+          <figure class="shot">
+            <img src="usb-autostart-off.webp" alt="SnapCast USB Auto-start: before turning it on" width="1280" height="860" loading="lazy">
+            <figcaption>Ka hor intaan la daarin: riix <b>Turn on automatic start</b>.</figcaption>
+          </figure>
+          <p class="small muted">Haddii kale: <a href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SnapCast-USB-portable.tar.gz">tar.gz (Linux)</a> ·
+            <a href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+        </details>
       </div>
 
       <div id="appSection" class="card app-card">

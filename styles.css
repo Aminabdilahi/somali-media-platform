@@ -166,3 +166,24 @@ footer p { margin: 0; }
 .mini-steps { margin: 6px 0 10px; padding-left: 20px; color: var(--gray); font-size: 14px; line-height: 1.6; }
 code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 13px; overflow-wrap: anywhere; }
 .pc-card p a, #agentOff a { color: var(--pink-dark); font-weight: 600; }
+
+/* USB flash (automatic) */
+.usb-card { margin-top: 28px; }
+.usb-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; margin-top: 16px; }
+@media (max-width: 820px) { .usb-grid { grid-template-columns: 1fr; } }
+.usb-steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
+.usb-steps li { counter-increment: s; position: relative; padding: 10px 12px 10px 48px; border: 1px solid var(--line);
+  border-radius: 16px; background: #fff; color: var(--gray); font-size: 14px; line-height: 1.5; }
+.usb-steps li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 26px; height: 26px; border-radius: 9px;
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px;
+  background: linear-gradient(135deg, var(--pink), var(--pink-dark)); }
+.usb-steps li b { color: var(--blue); }
+.shot { margin: 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgb(44 50 93 / 14%); }
+.shot figcaption { margin-top: 8px; font-size: 13px; color: var(--gray); text-align: center; }
+.usb-more { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.usb-more summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.usb-more p { color: var(--gray); font-size: 14px; line-height: 1.6; }
+.usb-more .shot { max-width: 720px; margin: 12px auto; }
+.usb-card p a { color: var(--pink-dark); font-weight: 600; }
