@@ -19,7 +19,7 @@
   <header class="top">
     <a class="brand" href="./"><span class="logo">▶</span><span>SnapCast</span></a>
     <nav class="row">
-      <a id="navApp" class="pill ghost" href="SnapCast.apk" download>📱 App-ka</a>
+      <a id="navApp" class="pill ghost" href="#pcSection">⬇️ Soo deji</a>
       <button id="btnShareSite" class="pill">🔗 La wadaag</button>
     </nav>
   </header>
@@ -67,6 +67,27 @@
         <div class="feature"><span>🔒</span><h3>Ammaan</h3><p>Sir ah (WebRTC). Waxba lama keydiyo.</p></div>
         <div class="feature"><span>✋</span><h3>Oggolaansho</h3><p>Maamul kasta adiga ayaa oggolaanaya, waqti kastana waad joojin kartaa.</p></div>
         <div class="feature"><span>🧰</span><h3>Maamul</h3><p>Mouse, keyboard, rakibid, saarid, update iyo kaydin.</p></div>
+      </div>
+
+      <div id="pcSection" class="card pc-card">
+        <h2>💻 SnapCast USB Manager: kombiyuutarka</h2>
+        <p class="muted">Waxaa loo baahan yahay si caawiyuhu u <b>maamulo</b> kombiyuutarkaaga (mouse, keyboard, rakibid, saarid, update iyo kaydin),
+          adigoo oggolaanaya tallaabo kasta. Daawashada kaliya uma baahna.</p>
+        <div class="downloads">
+          <a id="dlWin" class="download" href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SnapCast-windows-x64.zip">
+            <span class="os">🪟</span><span><b>Windows 10 / 11</b><small>ZIP · ~47 MB</small></span></a>
+          <a id="dlLinux" class="download" href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SnapCast-linux-x64.tar.gz">
+            <span class="os">🐧</span><span><b>Linux (64-bit)</b><small>tar.gz · ~64 MB</small></span></a>
+          <a class="download" href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SnapCast-USB-portable.tar.gz">
+            <span class="os">💾</span><span><b>USB flash (labadaba)</b><small>tar.gz · ~140 MB</small></span></a>
+        </div>
+        <ol class="mini-steps">
+          <li><b>Windows:</b> fur ZIP-ka (Extract all), kadib fur <code>SnapCast\SnapCast.exe</code>. Haddii Windows yiraahdo "Windows protected your PC", riix <i>More info → Run anyway</i>.</li>
+          <li><b>Linux:</b> <code>tar xzf SnapCast-linux-x64.tar.gz</code>, kadib <code>./SnapCast/SnapCast</code>. Maamulka mouse-ka waxaa loo baahan yahay X11 (Xorg).</li>
+          <li>SnapCast gudihiisa: <b>Remote Support → Allow remote support</b>, code-ka 6-da lambar ah ku qor bogga wadaagista.</li>
+        </ol>
+        <p class="small muted">Hubinta file-yada: <a href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> ·
+          <a href="https://github.com/Aminabdilahi/somali-media-platform/releases/latest">Dhammaan noocyada</a></p>
       </div>
 
       <div id="appSection" class="card app-card">
@@ -117,7 +138,8 @@
         <h2>🧰 Maamul fog (SnapCast USB Manager)</h2>
         <div id="agentOff">
           <p class="muted">Si caawiyuhu u isticmaalo mouse-kaaga iyo keyboard-kaaga una maamulo barnaamijyadaada: fur
-            <b>SnapCast USB Manager → Remote Support</b>, shid <b>Allow remote support</b>, kadibna halkan ku qor code-ka 6-da lambar ah.</p>
+            <b>SnapCast USB Manager → Remote Support</b>, shid <b>Allow remote support</b>, kadibna halkan ku qor code-ka 6-da lambar ah.
+            Ma haysatid? <a href="./#pcSection" target="_blank" rel="noopener">Soo deji SnapCast USB Manager</a>.</p>
           <div class="row">
             <input id="agentCode" inputmode="numeric" placeholder="123 456" class="narrow code-input" autocomplete="off">
             <input id="agentPort" value="47821" class="tiny" aria-label="Port-ka SnapCast" title="Port-ka SnapCast ku tusay">

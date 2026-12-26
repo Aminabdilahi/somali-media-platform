@@ -154,3 +154,15 @@ footer p { margin: 0; }
 /* Phones and the Android app can't share their screen: put "join" first. */
 .no-share .actions .action:first-child { order: 2; }
 @media (max-width: 560px) { .app-card .qr-box { margin: 0 auto; } }
+
+.pc-card { margin-top: 28px; }
+.downloads { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 14px 0; }
+.download { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px;
+  text-decoration: none; background: #fff; transition: border-color .15s, transform .1s; }
+.download:hover { border-color: var(--pink); } .download:active { transform: scale(.98); }
+.download.recommended { border: 2px solid var(--pink); background: #fff6fa; }
+.download .os { font-size: 28px; }
+.download b { display: block; color: var(--blue); } .download small { color: var(--gray); }
+.mini-steps { margin: 6px 0 10px; padding-left: 20px; color: var(--gray); font-size: 14px; line-height: 1.6; }
+code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 13px; overflow-wrap: anywhere; }
+.pc-card p a, #agentOff a { color: var(--pink-dark); font-weight: 600; }

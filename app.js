@@ -652,7 +652,10 @@ if (!navigator.mediaDevices?.getDisplayMedia) {
   document.body.classList.add("no-share");
 }
 // Inside the Android app the APK download is pointless.
-if (inApp()) { $("navApp").hidden = true; $("appSection").hidden = true; }
+if (inApp()) { $("navApp").hidden = true; $("appSection").hidden = true; $("pcSection").hidden = true; }
+// Put this computer's download first.
+if (/Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent)) $("dlLinux").after($("dlWin"));
+$((/Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent)) ? "dlLinux" : "dlWin").classList.add("recommended");
 $("siteQr").src = qrDataUrl(SITE);
 const invite = new URLSearchParams(location.search).get("join");
 if (invite) {
