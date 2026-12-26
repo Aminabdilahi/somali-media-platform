@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtCore import QObject, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPushButton, QWidget
 
 from ...remote.agent import AgentHooks, RemoteAgent, ServiceRequest
@@ -16,6 +16,9 @@ from ..widgets import Card, Page, button, label
 from .common import run_install_flow, run_uninstall_flow, run_update_flow
 
 log = logging.getLogger(__name__)
+
+# The free public SnapCast website (live screen sharing and remote help).
+SITE_URL = "https://aminabdilahi.github.io/somali-media-platform/"
 
 
 class _Bridge(QObject):
@@ -81,12 +84,20 @@ class RemotePage(Page):
         how.lay.addWidget(label("How it works", role="section"))
         how.lay.addWidget(label(
             "1. Switch remote support on below. SnapCast shows a pairing code.\n"
-            "2. On this computer, open the SnapCast website → Screen Share Studio → Share my screen, choose your "
-            "entire screen, and enter the pairing code under “Connect SnapCast on this computer”.\n"
-            "3. Send the invitation link to the person helping you. When they ask for control, SnapCast asks you "
+            "2. Open the SnapCast website (button below), press “Bilow wadaagista” (share my screen), choose your "
+            "entire screen, and enter the pairing code under “Maamul fog” → “Ku xir SnapCast”.\n"
+            "3. Send the invitation link (or QR code) to the person helping you. When they ask for control, SnapCast asks you "
             "first. Installs, removals, updates and backups they request are each shown to you for approval.\n"
             "4. A red bar stays on top of the screen while they have control. Click “Stop remote control” at any "
             "time.", wrap=True))
+        site = button("Open the SnapCast website", icon_name="network")
+        site.setToolTip(SITE_URL)
+        site.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(SITE_URL)))
+        site_row = QHBoxLayout()
+        site_row.addWidget(site)
+        site_row.addWidget(label(SITE_URL, selectable=True))
+        site_row.addStretch()
+        how.lay.addLayout(site_row)
         self.root.addWidget(how)
 
         status = Card()

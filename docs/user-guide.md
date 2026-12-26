@@ -116,16 +116,17 @@ settings change) with time, result and details. It can be filtered and exported 
 CSV. Detailed logs are in `SnapCast/Logs/`.
 
 ## Remote Support
-Lets someone you trust see your screen and help you through the SnapCast website
-(**Live Share**), with your permission at every step.
+Lets someone you trust see your screen and help you through the free SnapCast website
+(<https://aminabdilahi.github.io/somali-media-platform/>; the **Open the SnapCast website**
+button on this page opens it), with your permission at every step.
 
-1. On the SnapCast website, press **Share my screen** and share your **entire
-   screen**, then send the invitation link to the helper.
+1. On the website, press **Bilow wadaagista** (share my screen) and share your **entire
+   screen**, then send the invitation link or QR code to the helper.
 2. In SnapCast, open **Remote Support** and switch on **Allow remote support**.
    SnapCast shows a 6-digit pairing code.
-3. Type that code on the website under **Remote control through SnapCast** and press
-   **Connect SnapCast**. The code works once. After five wrong codes a new one is made.
-4. When the helper presses **Request control**, SnapCast asks you: **Allow access**
+3. Type that code on the website under **Maamul fog** and press **Ku xir SnapCast**
+   (connect SnapCast). The code works once. After five wrong codes a new one is made.
+4. When the helper presses **Codso maamul** (request control), SnapCast asks you: **Allow access**
    or **Decline**. Nothing is controlled before you allow it.
 5. While control is on, a red bar stays on top of the screen with **Stop remote
    control**. The helper's mouse, keyboard and typed text reach your computer.
