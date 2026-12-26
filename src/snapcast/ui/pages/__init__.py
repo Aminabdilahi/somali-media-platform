@@ -3,6 +3,7 @@ from __future__ import annotations
 
 def build_pages(main) -> dict:
     from .activity import ActivityPage
+    from .autostart import AutoStartPage
     from .backup import BackupPage
     from .dashboard import DashboardPage
     from .downloads import DownloadsPage
@@ -17,6 +18,7 @@ def build_pages(main) -> dict:
 
     return {
         "dashboard": DashboardPage(main),
+        "autostart": AutoStartPage(main),
         "installed": InstalledPage(main),
         "library": LibraryPage(main),
         "install": InstallPage(main),

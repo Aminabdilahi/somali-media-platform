@@ -15,7 +15,9 @@ means putting the portable distribution on a drive.
 
 ## 2. Copy the distribution
 
-Get or build `SnapCast-USB-<version>.zip` (see [building.md](building.md)) and
+Download `SnapCast-USB-portable.zip` from the
+[latest release](https://github.com/Aminabdilahi/somali-media-platform/releases/latest)
+(or build `SnapCast-USB-<version>.zip`, see [building.md](building.md)) and
 extract its contents to the root of the drive:
 
 ```
@@ -92,22 +94,32 @@ python3 -m pip install --user PySide6-Essentials
 python3 SnapCast.py --home /path/to/drive/SnapCast
 ```
 
-## 4. Optional: notification when the drive is connected
+## 4. Optional: open SnapCast automatically when the drive is plugged in
 
 Modern Windows and Linux do **not** run programs from removable media
 automatically (`autorun.inf` is ignored for USB drives), and SnapCast does not try
-to get around that. To be notified when a SnapCast drive is plugged in, open
-**Settings → Computer integration (optional)** and install the USB helper. It is:
+to get around that. Instead, open SnapCast once from the drive, go to
+**USB Auto-start** (second item in the menu; the Dashboard also offers it when it
+runs from a flash drive) and press **Turn on automatic start**. After you confirm,
+SnapCast:
 
-- installed **per user**, with no administrator rights needed (Windows: `HKCU\…\Run`;
-  Linux: `~/.config/autostart/snapcast-helper.desktop`),
-- copied to the computer, so it keeps working when the drive is removed,
-- removable from the same place.
+1. copies a small helper to this computer, **per user**, with no administrator
+   rights needed (Windows: `%LOCALAPPDATA%\SnapCastHelper` plus a `SnapCastHelper`
+   value under `HKCU\…\Run`; Linux: `~/.local/share/snapcasthelper` plus
+   `~/.config/autostart/snapcast-helper.desktop`),
+2. starts the helper now, and from then on whenever you sign in (it shows a
+   SnapCast icon near the clock; only one copy ever runs),
+3. remembers this drive as trusted, with automatic start.
 
-When a drive appears, the helper shows a notification. SnapCast starts
-automatically only if you trusted that drive (*Trust this drive…*) and enabled
-automatic start, and only if the drive's program files still match what you
-trusted. If they changed, you are asked again.
+From then on, plugging in that drive opens SnapCast by itself. The helper only
+does that for drives you turned this on for, and only while the drive's program
+files still match what you allowed. If they changed, it asks you again. Other
+SnapCast drives only get a notification you can click.
+
+Do this once on each computer. **USB Auto-start → Turn off for this drive** stops
+it for the drive; **Remove helper from this computer** removes the helper
+(quit it first from its icon near the clock). The older controls in
+**Settings → Computer integration (optional)** still work.
 
 ## Uninstalling
 

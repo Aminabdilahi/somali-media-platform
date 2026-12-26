@@ -8,9 +8,12 @@ Uses only documented, per-user mechanisms (no administrator rights):
 
 from __future__ import annotations
 
+import getpass
+import json
 import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 from ..core.paths import host_data_dir
@@ -58,6 +61,47 @@ def _copy_runtime() -> list[str]:
     return [py, str(launcher)]
 
 
+def _command_file() -> Path:
+    return helper_dir() / "command.json"
+
+
+def lock_path() -> Path:
+    """Single-instance lock for the helper (per user, on this computer)."""
+    try:
+        user = getpass.getuser()
+    except Exception:  # noqa: BLE001 - no user name available
+        user = "user"
+    safe = "".join(c for c in user if c.isalnum()) or "user"
+    return Path(tempfile.gettempdir()) / f"snapcast-helper-{safe}.lock"
+
+
+def is_running() -> bool:
+    from PySide6.QtCore import QLockFile
+
+    lock = QLockFile(str(lock_path()))
+    if lock.tryLock(0):
+        lock.unlock()
+        return False
+    return True
+
+
+def start_now() -> bool:
+    """Start the installed helper without waiting for the next sign-in.
+
+    ``--quiet-start`` makes it ignore drives that are already connected, so the
+    drive SnapCast is running from right now is not opened a second time.
+    """
+    if not is_installed() or is_running():
+        return False
+    try:
+        argv = json.loads(_command_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    from PySide6.QtCore import QProcess
+
+    return bool(QProcess.startDetached(argv[0], [*argv[1:], "--quiet-start"])[0])
+
+
 def is_installed() -> bool:
     if sys.platform.startswith("win"):
         try:
@@ -73,6 +117,7 @@ def is_installed() -> bool:
 
 def install() -> str:
     argv = _copy_runtime()
+    _command_file().write_text(json.dumps(argv), encoding="utf-8")
     if sys.platform.startswith("win"):
         import subprocess
         import winreg  # type: ignore[import-not-found]

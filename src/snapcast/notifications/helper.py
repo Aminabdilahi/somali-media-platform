@@ -57,7 +57,7 @@ class TrustDialog(QDialog):
 
 
 class Helper(QObject):
-    def __init__(self, app: QApplication):
+    def __init__(self, app: QApplication, announce_existing: bool = True):
         super().__init__()
         self.app = app
         self.store = AuthorizationStore()
@@ -80,7 +80,7 @@ class Helper(QObject):
             self.tray.messageClicked.connect(self.on_message_clicked)
             self.tray.show()
         self._menu = None
-        self.watcher.start(app)
+        self.watcher.start(app, announce_existing=announce_existing)
 
     def notify(self, title: str, text: str) -> None:
         if self.tray:
@@ -145,11 +145,22 @@ class Helper(QObject):
         self.confirm_and_launch(*homes[0])
 
 
-def run_helper(open_drive: bool = False) -> int:
+def run_helper(open_drive: bool = False, quiet_start: bool = False) -> int:
     app = QApplication.instance() or QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("SnapCast Helper")
-    helper = Helper(app)
+    lock = None
+    if not open_drive:
+        from PySide6.QtCore import QLockFile
+
+        from .integration import lock_path
+
+        lock = QLockFile(str(lock_path()))
+        if not lock.tryLock(0):
+            log.info("the SnapCast helper is already running")
+            return 0
+    helper = Helper(app, announce_existing=not quiet_start)
+    helper._lock = lock                     # held for the helper's lifetime
     if open_drive:
         # Started from the application menu: open SnapCast, then exit (the
         # autostarted helper instance keeps watching for drives).

@@ -56,7 +56,7 @@ class DriveWatcher(QObject):
         self._proc: QProcess | None = None
         self._filter = None
 
-    def start(self, app) -> None:
+    def start(self, app, announce_existing: bool = True) -> None:
         if sys.platform.startswith("linux") and shutil.which("gdbus"):
             self._proc = QProcess(self)
             self._proc.readyReadStandardOutput.connect(self._on_udisks)
@@ -66,7 +66,7 @@ class DriveWatcher(QObject):
             self._filter = _WinDeviceFilter(self.trigger)
             app.installNativeEventFilter(self._filter)
         self._poll.start()
-        self.rescan(initial=True)
+        self.rescan(initial=True, announce=announce_existing)
 
     def trigger(self) -> None:
         self._debounce.start()
@@ -76,14 +76,15 @@ class DriveWatcher(QObject):
         if "InterfacesAdded" in data or "MountPoints" in data or "InterfacesRemoved" in data:
             self.trigger()
 
-    def rescan(self, initial: bool = False) -> None:
+    def rescan(self, initial: bool = False, announce: bool = True) -> None:
         found = {str(d.get("drive_id")): (home, d) for home, d in find_snapcast_homes() if d.get("drive_id")}
         for did, (home, data) in found.items():
             if did not in self.present:
                 self.present[did] = home
                 # Also announce drives already connected when the helper starts
                 # (e.g. the user signed in with the drive plugged in).
-                self.arrived.emit(str(home), data)
+                if announce:
+                    self.arrived.emit(str(home), data)
         for did in list(self.present):
             if did not in found:
                 del self.present[did]

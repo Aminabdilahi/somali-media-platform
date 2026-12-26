@@ -75,8 +75,15 @@ jobs:
         run: |
           python packaging/make_portable.py --bundle linux=bundles/linux/SnapCast --bundle windows=bundles/windows/SnapCast
           tar -C dist -czf SnapCast-USB-portable.tar.gz SnapCast-USB
+          # The same files as a ZIP whose contents go straight to the root of the flash drive.
+          (cd dist/SnapCast-USB && zip -qr -X ../../SnapCast-USB-portable.zip .)
+          unzip -l SnapCast-USB-portable.zip | head -20
       - uses: actions/upload-artifact@v4
-        with: { name: SnapCast-USB-portable, path: SnapCast-USB-portable.tar.gz }
+        with:
+          name: SnapCast-USB-portable
+          path: |
+            SnapCast-USB-portable.tar.gz
+            SnapCast-USB-portable.zip
 
   release:
     # Public downloads: only in the public repository, for the published branch.
@@ -97,7 +104,8 @@ jobs:
           mkdir out
           cp artifacts/SnapCast-windows-x64/SnapCast-windows-x64.zip \
              artifacts/SnapCast-linux-x64/SnapCast-linux-x64.tar.gz \
-             artifacts/SnapCast-USB-portable/SnapCast-USB-portable.tar.gz out/
+             artifacts/SnapCast-USB-portable/SnapCast-USB-portable.tar.gz \
+             artifacts/SnapCast-USB-portable/SnapCast-USB-portable.zip out/
           (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Publish the "latest" release
         run: |
@@ -107,7 +115,8 @@ jobs:
 
           - Windows 10/11: SnapCast-windows-x64.zip (unzip, run SnapCast\\SnapCast.exe)
           - Linux x64: SnapCast-linux-x64.tar.gz (extract, run SnapCast/SnapCast)
-          - USB drive (both systems): SnapCast-USB-portable.tar.gz
+          - USB flash drive (Windows + Linux, with USB Auto-start): SnapCast-USB-portable.zip
+            (extract to the root of the flash drive; .tar.gz has the same files)
           - Checksums: SHA256SUMS.txt
 
           Website: https://aminabdilahi.github.io/somali-media-platform/"

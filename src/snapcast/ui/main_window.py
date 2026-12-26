@@ -72,6 +72,7 @@ class AppState(QObject):
 
 NAV = [
     ("dashboard", "Dashboard"),
+    ("autostart", "USB Auto-start"),
     ("installed", "Installed Applications"),
     ("library", "Software Library"),
     ("install", "Install Applications"),

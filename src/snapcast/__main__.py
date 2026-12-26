@@ -175,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--helper" in argv or "--open-drive" in argv:
         from .notifications.helper import run_helper
 
-        return run_helper(open_drive="--open-drive" in argv)
+        return run_helper(open_drive="--open-drive" in argv, quiet_start="--quiet-start" in argv)
     home = None
     if "--home" in argv:
         i = argv.index("--home")

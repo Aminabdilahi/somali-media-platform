@@ -81,6 +81,22 @@ class DashboardPage(Page):
         b.clicked.connect(cb)
         return b
 
+    def _offer_autostart(self, removable: bool | None) -> None:
+        """On a flash drive, point to USB Auto-start until it is on for this computer."""
+        if removable is not True or self.banner.isVisible():
+            return
+        from pathlib import Path
+
+        from ...detection.usb import find_launcher
+        from ...notifications import integration
+        from ...notifications.authorization import AuthorizationStore
+
+        argv = find_launcher(self.ctx.layout.home)
+        status = AuthorizationStore().status(self.ctx.layout.drive_id, Path(argv[-1]) if argv else None)
+        if argv and not (status == "trusted-auto" and integration.is_installed()):
+            self.banner.show_message("Want SnapCast to open by itself whenever this flash drive is plugged into this "
+                                     "computer?", "info", "Set up USB Auto-start", lambda: self.main.go("autostart"))
+
     def _check_updates(self) -> None:
         self.c_updates.set("…", "Checking package sources…")
         self.main.state.check_updates(on_error=lambda m, d: self.banner.show_message(m, "danger"))
@@ -96,6 +112,7 @@ class DashboardPage(Page):
             used = d.total_bytes - d.free_bytes
             pct = int(100 * used / d.total_bytes) if d.total_bytes else 0
             rem = {True: "Removable drive", False: "Fixed disk", None: "Drive type unknown"}[d.removable]
+            self._offer_autostart(d.removable)
             self.c_drive.set(human_bytes(d.free_bytes), f"free of {human_bytes(d.total_bytes)} · {d.mount_point}\n"
                              f"{d.filesystem} · {rem}", badge=f"{pct}% used",
                              tone="warning" if pct > 90 else None)

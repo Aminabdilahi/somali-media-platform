@@ -88,7 +88,7 @@ def test_main_window_builds_and_every_page_opens(qapp, ctx):
             w.nav.setCurrentRow(i)
             pump(qapp, 0.1)
             assert w.pages[key].isVisible(), key
-        assert len(NAV) == 12
+        assert len(NAV) == 13
     finally:
         _drain(qapp)
         w.close()

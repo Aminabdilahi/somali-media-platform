@@ -22,6 +22,15 @@ administrator status, network, number of installed applications, pending updates
 library size, recent backups and recent activity. Its buttons open the
 corresponding pages or start a scan or update check.
 
+## USB Auto-start
+Makes SnapCast open by itself whenever this flash drive is plugged into this
+computer. **Turn on automatic start** installs the per-user helper (no
+administrator rights), starts it, and trusts this drive. The page shows whether
+the helper is installed and running and whether this drive opens automatically.
+If the program on the drive changes, it shows **Needs your approval again**. Use
+**Turn off for this drive** or **Remove helper from this computer** to undo it.
+See [installation.md](installation.md#4-optional-open-snapcast-automatically-when-the-drive-is-plugged-in).
+
 ## Installed Applications
 Every application SnapCast found on the computer, from all sources (registry,
 winget, Store, APT, DNF, Flatpak, Snap, AppImage, desktop entries, SnapCast
